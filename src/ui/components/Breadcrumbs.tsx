@@ -22,7 +22,7 @@ const Item = React.forwardRef<HTMLSpanElement, ItemProps>(function Item(
     <span
       className={SubframeUtils.twClassNames(
         "group/bbdc1640 line-clamp-1 cursor-pointer break-words text-body font-body text-subtext-color hover:text-default-font",
-        { "text-default-font": active },
+        { "text-brand-primary": active },
         className
       )}
       ref={ref}

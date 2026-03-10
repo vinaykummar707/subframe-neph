@@ -22,7 +22,8 @@ interface IconButtonRootProps
     | "destructive-primary"
     | "destructive-secondary"
     | "destructive-tertiary"
-    | "inverse";
+    | "inverse"
+    | "white";
   size?: "large" | "medium" | "small";
   icon?: React.ReactNode;
   loading?: boolean;
@@ -51,6 +52,7 @@ const IconButtonRoot = React.forwardRef<HTMLButtonElement, IconButtonRootProps>(
           {
             "h-6 w-6": size === "small",
             "h-10 w-10": size === "large",
+            "bg-white hover:bg-white active:bg-white": variant === "white",
             "hover:bg-[#ffffff29] active:bg-[#ffffff3d]": variant === "inverse",
             "hover:bg-error-50 active:bg-error-100":
               variant === "destructive-tertiary",
@@ -83,6 +85,7 @@ const IconButtonRoot = React.forwardRef<HTMLButtonElement, IconButtonRootProps>(
               {
                 hidden: loading,
                 "text-body font-body": size === "small",
+                "text-default-font": variant === "white",
                 "text-white":
                   variant === "inverse" ||
                   variant === "destructive-primary" ||
@@ -104,6 +107,7 @@ const IconButtonRoot = React.forwardRef<HTMLButtonElement, IconButtonRootProps>(
             {
               "inline-block": loading,
               "text-white":
+                variant === "white" ||
                 variant === "inverse" ||
                 variant === "destructive-primary" ||
                 variant === "brand-primary",

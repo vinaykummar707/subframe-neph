@@ -27,12 +27,12 @@ const AreaChartRoot = React.forwardRef<
       ref={ref}
       stacked={stacked}
       colors={[
-        "#22c55e",
-        "#bbf7d0",
-        "#16a34a",
-        "#86efac",
-        "#15803d",
-        "#4ade80",
+        "#737373",
+        "#e5e5e5",
+        "#262626",
+        "#d4d4d4",
+        "#404040",
+        "#a3a3a3",
       ]}
       {...otherProps}
     />

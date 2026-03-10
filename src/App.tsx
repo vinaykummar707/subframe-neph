@@ -1,9 +1,17 @@
-import './App.css'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { HomePage } from './pages/HomePage'
+import { OrganizationsPage } from './pages/OrganizationsPage'
 
 function App() {
 
   return (
-   <span className={'text-2xl font-bold'}>Hello</span>
+     <BrowserRouter>
+      <Routes>
+        <Route path='/home' element={<HomePage />}>
+          <Route index  element={<OrganizationsPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
 
   )
 }
