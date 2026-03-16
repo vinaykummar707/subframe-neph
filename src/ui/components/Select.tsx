@@ -1,7 +1,6 @@
 "use client";
 /*
  * Documentation:
- * Avatar — https://app.subframe.com/4b0e9e53aaff/library?component=Avatar_bec25ae6-5010-4485-b46b-cf79e3943ab2
  * Select — https://app.subframe.com/4b0e9e53aaff/library?component=Select_bb88f90b-8c43-4b73-9c2f-3558ce7838f3
  */
 
@@ -10,7 +9,6 @@ import { FeatherCheck } from "@subframe/core";
 import { FeatherChevronDown } from "@subframe/core";
 import * as SubframeCore from "@subframe/core";
 import * as SubframeUtils from "../utils";
-import { Avatar } from "./Avatar";
 
 interface ContentProps
   extends React.ComponentProps<typeof SubframeCore.Select.Content> {
@@ -121,14 +119,6 @@ const Trigger = React.forwardRef<HTMLButtonElement, TriggerProps>(
           )}
           ref={ref}
         >
-          <Avatar
-            variant="brand"
-            size="small"
-            image="https://res.cloudinary.com/subframe/image/upload/v1711417507/shared/fychrij7dzl8wgq2zjq9.avif"
-            square={false}
-          >
-            A
-          </Avatar>
           {icon ? (
             <SubframeCore.IconWrapper className="text-body font-body text-neutral-400">
               {icon}
@@ -229,7 +219,7 @@ const SelectRoot = React.forwardRef<HTMLDivElement, SelectRootProps>(
       >
         <div
           className={SubframeUtils.twClassNames(
-            "group/bb88f90b flex cursor-pointer flex-col items-start gap-1",
+            "group/bb88f90b flex h-11 cursor-pointer flex-col items-start gap-2",
             className
           )}
           ref={ref}
@@ -251,7 +241,11 @@ const SelectRoot = React.forwardRef<HTMLDivElement, SelectRootProps>(
               }
             )}
           >
-            <Trigger placeholder={placeholder} icon={icon} />
+            <Trigger
+              className="w-full grow shrink-0 basis-0"
+              placeholder={placeholder}
+              icon={icon}
+            />
           </div>
           {helpText ? (
             <span

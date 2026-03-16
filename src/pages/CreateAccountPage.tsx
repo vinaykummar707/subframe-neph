@@ -13,10 +13,11 @@ import { FeatherCheck } from "@subframe/core";
 import { FeatherLock } from "@subframe/core";
 import { FeatherMail } from "@subframe/core";
 import { FeatherTextSize } from "@subframe/core";
+import { useOnboardingTrackerCrud } from "@/hooks/useOnboardingTrackerCrud";
 
 type CreateAccountFormValues = {
-  firstName: string;
-  lastName: string;
+  first_name: string;
+  last_name: string;
   email: string;
   password: string;
 };
@@ -35,13 +36,20 @@ export const CreateAccountPage = () => {
   } = useProfilesCrud();
 
   const {
+    create: createOnboardingTracker,
+    clearError: clearOnboardingTrackerError,
+    error: onboardingTrackerError,
+    isLoading: isOnboardingTrackerLoading,
+  } = useOnboardingTrackerCrud();
+
+  const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<CreateAccountFormValues>({
     defaultValues: {
-      firstName: "",
-      lastName: "",
+      first_name: "",
+      last_name: "",
       email: "",
       password: "",
     },
@@ -50,14 +58,15 @@ export const CreateAccountPage = () => {
   const clearErrors = React.useCallback(() => {
     clearAuthError();
     clearProfileError();
-  }, [clearAuthError, clearProfileError]);
+    clearOnboardingTrackerError();
+  }, [clearAuthError, clearProfileError, clearOnboardingTrackerError]);
 
-  const firstNameField = register("firstName", {
+  const first_nameField = register("first_name", {
     required: "First name is required.",
     onChange: clearErrors,
   });
 
-  const lastNameField = register("lastName", {
+  const last_nameField = register("last_name", {
     required: "Last name is required.",
     onChange: clearErrors,
   });
@@ -88,18 +97,23 @@ export const CreateAccountPage = () => {
       password: values.password,
     });
 
-    await createProfile({
+    const profile = await createProfile({
       id: user.id,
-      firstName: values.firstName.trim(),
-      lastName: values.lastName.trim(),
-      roleId: import.meta.env.VITE_ORGANIZATION_ADMIN_ROLE_ID,
+      first_name: values.first_name.trim(),
+      last_name: values.last_name.trim(),
+      role_id: import.meta.env.VITE_ORGANIZATION_ADMIN_ROLE_ID,
     });
 
-    navigate("/home", { replace: true });
+    const onBoardingTracker = await createOnboardingTracker({
+      created_by: user.id,
+    });
+
+    console.log({ user, profile, onBoardingTracker });
   });
 
-  const submissionError = authError ?? profileError;
-  const isSubmitting = isAuthLoading || isProfilesLoading;
+  const submissionError = authError ?? profileError ?? onboardingTrackerError;
+  const isSubmitting =
+    isAuthLoading || isProfilesLoading || isOnboardingTrackerLoading;
 
   return (
     <AuthLayout
@@ -111,35 +125,38 @@ export const CreateAccountPage = () => {
             subtitle="You will be using this account as an organization administrator."
             formFields={
               <CreateAccountFields
-                firstNameField={
+                first_nameField={
                   <TextField
                     className="h-auto grow shrink-0 basis-0"
                     disabled={isSubmitting}
-                    error={Boolean(errors.firstName)}
+                    error={Boolean(errors.first_name)}
                     variant="filled"
                     label="First Name"
-                    helpText={errors.firstName?.message}
+                    helpText={errors.first_name?.message}
                     icon={<FeatherTextSize />}
                     iconRight={null}
                   >
                     <TextField.Input
                       placeholder="ex: John"
-                      {...firstNameField}
+                      {...first_nameField}
                     />
                   </TextField>
                 }
-                lastNameField={
+                last_nameField={
                   <TextField
                     className="h-auto grow shrink-0 basis-0"
                     disabled={isSubmitting}
-                    error={Boolean(errors.lastName)}
+                    error={Boolean(errors.last_name)}
                     variant="filled"
                     label="Last Name"
-                    helpText={errors.lastName?.message}
+                    helpText={errors.last_name?.message}
                     icon={<FeatherTextSize />}
                     iconRight={null}
                   >
-                    <TextField.Input placeholder="ex: Doe" {...lastNameField} />
+                    <TextField.Input
+                      placeholder="ex: Doe"
+                      {...last_nameField}
+                    />
                   </TextField>
                 }
                 emailField={

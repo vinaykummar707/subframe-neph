@@ -9,7 +9,6 @@ import * as SubframeUtils from "../utils";
 
 interface OnboardingLayoutRootProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
-  onboardingSteps?: React.ReactNode;
   form?: React.ReactNode;
   submitButton?: React.ReactNode;
   title?: React.ReactNode;
@@ -22,7 +21,6 @@ const OnboardingLayoutRoot = React.forwardRef<
   OnboardingLayoutRootProps
 >(function OnboardingLayoutRoot(
   {
-    onboardingSteps,
     form,
     submitButton,
     title,
@@ -35,19 +33,13 @@ const OnboardingLayoutRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "flex h-full w-192 items-center justify-center rounded-md border border-solid border-neutral-border bg-default-background",
+        "flex flex-col items-center justify-center gap-2 bg-neutral-100 h-screen w-screen",
         className
       )}
       ref={ref}
       {...otherProps}
     >
-      {onboardingSteps ? (
-        <div className="flex items-center justify-center self-stretch">
-          {onboardingSteps}
-        </div>
-      ) : null}
-      <div className="flex w-0 flex-none flex-col items-center self-stretch border-r border-solid border-neutral-border" />
-      <div className="flex grow shrink-0 basis-0 flex-col items-start justify-center gap-6 self-stretch px-8 py-8">
+      <div className="flex w-96 flex-col items-start justify-center gap-6 rounded-md border border-solid border-neutral-border bg-default-background px-6 py-6">
         <div className="flex flex-col items-start justify-center gap-1">
           {title ? (
             <span className="text-heading-2 font-heading-2 text-default-font">

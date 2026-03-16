@@ -1,29 +1,24 @@
-export interface Profile {
-  id: string;
-  created_at: string;
-  firstName: string;
-  lastName: string;
-  roleId: string;
-  deleted: boolean;
-  active: boolean;
-}
-
-export interface CreateProfileInput {
-  id?: string;
-  created_at?: string;
-  firstName: string;
-    lastName: string;
-    roleId: string;
-  deleted?: boolean;
-  active?: boolean;
-}
-
-export interface UpdateProfileInput {
-  firstName?: string;
-  lastName?: string;
-  deleted?: boolean;
-  active?: boolean;
-}
+import type {
+  CreateOnboardingTrackerInput,
+  OnboardingTracker,
+  UpdateOnboardingTrackerInput,
+} from "./OnboardingTracker";
+import type {
+  CreateOrganizationInput,
+  Organization,
+  UpdateOrganizationInput,
+} from "./organization";
+import type {
+  Profile,
+  CreateProfileInput,
+  UpdateProfileInput,
+} from "./Profile";
+import type {
+  UserEnrollment,
+  CreateUserEnrollmentInput,
+  UpdateUserEnrollmentInput,
+} from "./UserEnrollment";
+import type { Hospital, CreateHospitalInput, UpdateHospitalInput } from "./Hospital";
 
 type TableDefinition<Row, Insert, Update> = {
   Row: Row;
@@ -39,6 +34,26 @@ export interface Database {
         Profile,
         CreateProfileInput,
         UpdateProfileInput
+      >;
+      organizations: TableDefinition<
+        Organization,
+        CreateOrganizationInput,
+        UpdateOrganizationInput
+      >;
+      onboarding_tracker: TableDefinition<
+        OnboardingTracker,
+        CreateOnboardingTrackerInput,
+        UpdateOnboardingTrackerInput
+      >;
+      user_enrollments: TableDefinition<
+        UserEnrollment,
+        CreateUserEnrollmentInput,
+        UpdateUserEnrollmentInput
+      >;
+      hospitals: TableDefinition<
+        Hospital,
+        CreateHospitalInput,
+        UpdateHospitalInput
       >;
     };
     Views: Record<string, never>;
@@ -58,3 +73,4 @@ export type TableInsert<TTable extends TableName> =
 
 export type TableUpdate<TTable extends TableName> =
   Database["public"]["Tables"][TTable]["Update"];
+

@@ -7,10 +7,9 @@
 import React from "react";
 import * as SubframeUtils from "../utils";
 
-interface CreateAccountFieldsRootProps
-  extends React.HTMLAttributes<HTMLDivElement> {
-  firstNameField?: React.ReactNode;
-  lastNameField?: React.ReactNode;
+interface CreateAccountFieldsRootProps extends React.HTMLAttributes<HTMLDivElement> {
+  first_nameField?: React.ReactNode;
+  last_nameField?: React.ReactNode;
   phoneField?: React.ReactNode;
   emailField?: React.ReactNode;
   passwordField?: React.ReactNode;
@@ -22,34 +21,34 @@ const CreateAccountFieldsRoot = React.forwardRef<
   CreateAccountFieldsRootProps
 >(function CreateAccountFieldsRoot(
   {
-    firstNameField,
-    lastNameField,
+    first_nameField,
+    last_nameField,
     phoneField,
     emailField,
     passwordField,
     className,
     ...otherProps
   }: CreateAccountFieldsRootProps,
-  ref
+  ref,
 ) {
   return (
     <div
       className={SubframeUtils.twClassNames(
         "flex w-full flex-col items-center justify-center gap-4",
-        className
+        className,
       )}
       ref={ref}
       {...otherProps}
     >
       <div className="flex w-full items-center gap-2">
-        {firstNameField ? (
+        {first_nameField ? (
           <div className="flex grow shrink-0 basis-0 items-center gap-2">
-            {firstNameField}
+            {first_nameField}
           </div>
         ) : null}
-        {lastNameField ? (
+        {last_nameField ? (
           <div className="flex grow shrink-0 basis-0 items-center gap-2">
-            {lastNameField}
+            {last_nameField}
           </div>
         ) : null}
       </div>
