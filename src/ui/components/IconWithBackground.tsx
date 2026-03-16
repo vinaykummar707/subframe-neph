@@ -11,7 +11,14 @@ import * as SubframeUtils from "../utils";
 
 interface IconWithBackgroundRootProps
   extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: "brand" | "neutral" | "error" | "success" | "warning";
+  variant?:
+    | "brand"
+    | "neutral"
+    | "error"
+    | "success"
+    | "warning"
+    | "warning-2"
+    | "success-2";
   size?: "x-large" | "large" | "medium" | "small" | "x-small";
   icon?: React.ReactNode;
   square?: boolean;
@@ -42,6 +49,8 @@ const IconWithBackgroundRoot = React.forwardRef<
           "h-8 w-8": size === "medium",
           "h-12 w-12": size === "large",
           "h-16 w-16": size === "x-large",
+          "bg-success-600": variant === "success-2",
+          "bg-brand-primary": variant === "warning-2",
           "bg-warning-100": variant === "warning",
           "bg-success-100": variant === "success",
           "bg-error-100": variant === "error",
@@ -61,6 +70,8 @@ const IconWithBackgroundRoot = React.forwardRef<
               "text-body font-body": size === "medium",
               "text-heading-2 font-heading-2": size === "large",
               "text-heading-1 font-heading-1": size === "x-large",
+              "text-success-50": variant === "success-2",
+              "text-brand-50": variant === "warning-2",
               "text-warning-800": variant === "warning",
               "text-success-800": variant === "success",
               "text-error-800": variant === "error",

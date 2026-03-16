@@ -32,12 +32,13 @@ const SidebarNavItemRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/6f8956ad flex h-10 w-full items-center gap-2 rounded-md bg-brand-600 px-4 py-4",
+        "group/6f8956ad flex w-full items-center gap-2 rounded-md bg-brand-600 px-2.5 py-2.5",
         {
-          "h-10 w-10 items-center justify-center bg-transparent hover:bg-neutral-50":
+          "h-auto w-auto items-center justify-center bg-transparent px-3 py-3 hover:bg-neutral-200":
             variant === "icononly-inactive",
-          "h-10 w-10 items-center justify-center": variant === "icononly",
-          "bg-transparent hover:bg-neutral-50": variant === "inactive",
+          "h-auto w-auto items-center justify-center": variant === "icononly",
+          "bg-transparent hover:bg-neutral-200 hover:transition-all hover:duration-300 hover:ease-linear":
+            variant === "inactive",
         },
         className
       )}

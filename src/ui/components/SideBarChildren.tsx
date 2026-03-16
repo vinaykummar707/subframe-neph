@@ -37,7 +37,7 @@ const SideBarChildrenRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/ef7c6d72 flex h-full w-60 flex-col items-start justify-between border-r border-solid border-neutral-border px-5 py-6",
+        "group/ef7c6d72 flex h-full w-56 flex-col items-start justify-between px-4 py-4",
         {
           "h-full w-auto items-center justify-between": variant === "collapsed",
         },
@@ -48,8 +48,8 @@ const SideBarChildrenRoot = React.forwardRef<
     >
       <Avatar
         variant="brand"
-        size={variant === "collapsed" ? "medium-2" : "large"}
-        image="https://res.cloudinary.com/subframe/image/upload/v1723780741/uploads/302/iocrneldnziecxz0a86f.png"
+        size="medium-2"
+        image="https://res.cloudinary.com/subframe/image/upload/v1723780751/uploads/302/cbaa1tfstfnmksus95et.png"
         square={false}
       >
         A
@@ -67,25 +67,25 @@ const SideBarChildrenRoot = React.forwardRef<
         )}
       >
         <IconButton
-          className={SubframeUtils.twClassNames("hidden h-11 w-11 flex-none", {
+          className={SubframeUtils.twClassNames("hidden", {
             flex: variant === "collapsed",
           })}
           disabled={false}
           variant={
-            variant === "collapsed" ? "destructive-primary" : "neutral-tertiary"
+            variant === "collapsed" ? "neutral-secondary" : "neutral-tertiary"
           }
-          size="medium"
+          size={variant === "collapsed" ? "large" : "medium"}
           icon={variant === "collapsed" ? <FeatherGem /> : <FeatherPlus />}
           loading={false}
         />
       </div>
       <Button
-        className={SubframeUtils.twClassNames("h-11 w-full flex-none", {
+        className={SubframeUtils.twClassNames("h-10 w-full flex-none", {
           hidden: variant === "collapsed",
         })}
         disabled={false}
-        variant="destructive-primary"
-        size="medium"
+        variant="neutral-secondary"
+        size="large"
         icon={<FeatherGem />}
         iconRight={null}
         loading={false}

@@ -1,12 +1,10 @@
-import { IconButton } from "@/ui";
-import { RootPageLayout } from "@/ui/layouts/RootPageLayout";
 import { SideBar } from "@/ui/layouts/SideBar";
 import { SideBarCollapsed } from "@/ui/layouts/SideBarCollapsed";
 import React from "react";
 import { Outlet } from "react-router-dom";
 
 export const HomePage = () => {
-  const [isMobile, setIsMobile] = React.useState(true);
+  const [isMobile, setIsMobile] = React.useState(() => window.innerWidth < 768);
 
   React.useEffect(() => {
     const handleResize = () => {

@@ -6,12 +6,13 @@
  */
 
 import React from "react";
-import { FeatherCalendar } from "@subframe/core";
+import { FeatherAppWindowMac } from "@subframe/core";
 import { FeatherClock8 } from "@subframe/core";
+import { FeatherCreditCard } from "@subframe/core";
+import { FeatherFileText } from "@subframe/core";
 import { FeatherLibrary } from "@subframe/core";
 import { FeatherRadio } from "@subframe/core";
 import { FeatherSearch } from "@subframe/core";
-import { FeatherSettings } from "@subframe/core";
 import { FeatherStethoscope } from "@subframe/core";
 import { FeatherUsers } from "@subframe/core";
 import * as SubframeUtils from "../utils";
@@ -33,8 +34,8 @@ const SideBarNavItemsRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/d27a8bea flex h-full w-full flex-col items-start justify-center gap-1",
-        { "items-center justify-center": isCollapsed },
+        "group/d27a8bea flex h-full w-full flex-col items-start gap-1",
+        { "items-center justify-start": isCollapsed },
         className
       )}
       ref={ref}
@@ -60,11 +61,6 @@ const SideBarNavItemsRoot = React.forwardRef<
         variant={isCollapsed ? "icononly-inactive" : "inactive"}
       />
       <SidebarNavItem
-        icon={<FeatherCalendar />}
-        label="Calendar"
-        variant={isCollapsed ? "icononly-inactive" : "inactive"}
-      />
-      <SidebarNavItem
         icon={<FeatherClock8 />}
         label="Schedules"
         variant={isCollapsed ? "icononly-inactive" : "inactive"}
@@ -75,13 +71,23 @@ const SideBarNavItemsRoot = React.forwardRef<
         variant={isCollapsed ? "icononly-inactive" : "inactive"}
       />
       <SidebarNavItem
+        icon={<FeatherFileText />}
+        label="Documents"
+        variant={isCollapsed ? "icononly-inactive" : "inactive"}
+      />
+      <SidebarNavItem
+        icon={<FeatherAppWindowMac />}
+        label="Machines"
+        variant={isCollapsed ? "icononly-inactive" : "inactive"}
+      />
+      <SidebarNavItem
         icon={<FeatherUsers />}
         label="Users"
         variant={isCollapsed ? "icononly-inactive" : "inactive"}
       />
       <SidebarNavItem
-        icon={<FeatherSettings />}
-        label="Settings"
+        icon={<FeatherCreditCard />}
+        label="Billing"
         variant={isCollapsed ? "icononly-inactive" : "inactive"}
       />
     </div>

@@ -11,6 +11,7 @@ import * as SubframeUtils from "../utils";
 interface LoaderRootProps
   extends React.ComponentProps<typeof SubframeCore.Loader> {
   size?: "small" | "medium" | "large";
+  variant?: "brand" | "neutral";
   className?: string;
 }
 
@@ -18,14 +19,20 @@ const LoaderRoot = React.forwardRef<
   React.ElementRef<typeof SubframeCore.Loader>,
   LoaderRootProps
 >(function LoaderRoot(
-  { size = "medium", className, ...otherProps }: LoaderRootProps,
+  {
+    size = "medium",
+    variant = "brand",
+    className,
+    ...otherProps
+  }: LoaderRootProps,
   ref
 ) {
   return (
     <SubframeCore.Loader
       className={SubframeUtils.twClassNames(
-        "group/f2e570c8 text-body font-body text-brand-600",
+        "group/f2e570c8 text-body font-body text-brand-primary",
         {
+          "text-neutral-300": variant === "neutral",
           "text-heading-2 font-heading-2": size === "large",
           "text-caption font-caption": size === "small",
         },

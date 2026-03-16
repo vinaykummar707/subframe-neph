@@ -23,7 +23,9 @@ interface IconButtonRootProps
     | "destructive-secondary"
     | "destructive-tertiary"
     | "inverse"
-    | "white";
+    | "white"
+    | "brand-primary-outline"
+    | "brand-primary-3";
   size?: "large" | "medium" | "small";
   icon?: React.ReactNode;
   loading?: boolean;
@@ -52,6 +54,10 @@ const IconButtonRoot = React.forwardRef<HTMLButtonElement, IconButtonRootProps>(
           {
             "h-6 w-6": size === "small",
             "h-10 w-10": size === "large",
+            "bg-brand-600 hover:bg-brand-500 active:bg-brand-600":
+              variant === "brand-primary-3" || variant === "brand-primary",
+            "border border-solid border-brand-700 bg-brand-600 hover:bg-brand-500 active:bg-brand-600":
+              variant === "brand-primary-outline",
             "bg-white hover:bg-white active:bg-white": variant === "white",
             "hover:bg-[#ffffff29] active:bg-[#ffffff3d]": variant === "inverse",
             "hover:bg-error-50 active:bg-error-100":
@@ -68,8 +74,6 @@ const IconButtonRoot = React.forwardRef<HTMLButtonElement, IconButtonRootProps>(
               variant === "brand-tertiary",
             "bg-brand-50 hover:bg-brand-100 active:bg-brand-50":
               variant === "brand-secondary",
-            "bg-brand-600 hover:bg-brand-500 active:bg-brand-600":
-              variant === "brand-primary",
           },
           className
         )}
@@ -85,11 +89,13 @@ const IconButtonRoot = React.forwardRef<HTMLButtonElement, IconButtonRootProps>(
               {
                 hidden: loading,
                 "text-body font-body": size === "small",
-                "text-default-font": variant === "white",
                 "text-white":
+                  variant === "brand-primary-3" ||
+                  variant === "brand-primary-outline" ||
                   variant === "inverse" ||
                   variant === "destructive-primary" ||
                   variant === "brand-primary",
+                "text-default-font": variant === "white",
                 "text-error-700":
                   variant === "destructive-tertiary" ||
                   variant === "destructive-secondary",
@@ -107,6 +113,8 @@ const IconButtonRoot = React.forwardRef<HTMLButtonElement, IconButtonRootProps>(
             {
               "inline-block": loading,
               "text-white":
+                variant === "brand-primary-3" ||
+                variant === "brand-primary-outline" ||
                 variant === "white" ||
                 variant === "inverse" ||
                 variant === "destructive-primary" ||

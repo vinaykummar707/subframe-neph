@@ -54,9 +54,13 @@ const LayoutHeaderRoot = React.forwardRef<
       ref={ref}
       {...otherProps}
     >
-      <div className="flex h-16 grow shrink-0 basis-0 items-center justify-between border-b border-solid border-neutral-border px-6 py-6">
+      <div className="flex grow shrink-0 basis-0 items-center justify-between px-4 py-4">
         <div className="flex items-center justify-center gap-4">
-          <IconButton icon={<FeatherPanelLeft />} />
+          <IconButton
+            variant="neutral-secondary"
+            size="large"
+            icon={<FeatherPanelLeft />}
+          />
           <Breadcrumbs className="inline-flex">
             <Breadcrumbs.Item>{breadcrumbText1}</Breadcrumbs.Item>
             <Breadcrumbs.Divider />
@@ -67,7 +71,7 @@ const LayoutHeaderRoot = React.forwardRef<
           <IconButton
             className="inline-flex"
             disabled={false}
-            variant="neutral-primary"
+            variant="neutral-secondary"
             size="large"
             icon={<FeatherSun />}
             loading={false}
@@ -75,7 +79,7 @@ const LayoutHeaderRoot = React.forwardRef<
           <IconButton
             className="inline-flex"
             disabled={false}
-            variant="neutral-primary"
+            variant="neutral-secondary"
             size="large"
             icon={<FeatherChevronDown />}
             loading={false}
@@ -83,7 +87,7 @@ const LayoutHeaderRoot = React.forwardRef<
           <IconButton
             className="inline-flex"
             disabled={false}
-            variant="neutral-primary"
+            variant="neutral-secondary"
             size="large"
             icon={<FeatherMic />}
             loading={false}
