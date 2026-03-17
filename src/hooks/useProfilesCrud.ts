@@ -4,7 +4,7 @@ export type {
   CreateProfileInput,
   Profile,
   UpdateProfileInput,
-} from "@/types/database";
+} from "@/types/Profile";
 
 export const profilesCrud = createSupabaseCrud("profiles");
 

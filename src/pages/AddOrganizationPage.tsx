@@ -7,7 +7,6 @@ import { FeatherCheck } from "@subframe/core";
 import { FeatherTextSize } from "@subframe/core";
 
 import { organizationsCrud } from "@/hooks/useOrganizationsCrud";
-import { profilesCrud } from "@/hooks/useProfilesCrud";
 import { onboardingTrackerCrud } from "@/hooks/useOnboardingTrackerCrud";
 import { useAuthStore } from "@/store/authStore";
 import { useNavigate } from "react-router-dom";

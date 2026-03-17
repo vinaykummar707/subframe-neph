@@ -1,11 +1,6 @@
 import React from "react";
-import {
-  BrowserRouter,
-  Navigate,
-  Outlet,
-  Route,
-  Routes,
-} from "react-router-dom";
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { useShallow } from "zustand/react/shallow";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
@@ -13,15 +8,30 @@ import { useAuthStore } from "./store/authStore";
 import { CreateAccountPage } from "./pages/CreateAccountPage";
 import { AddOrganizationPage } from "./pages/AddOrganizationPage";
 import { AddHospitalPage } from "./pages/AddHospitalPage";
+import { Role } from "./enums/enumRole";
+
+function useAuthState() {
+  return useAuthStore(
+    useShallow((state) => ({
+      user: state.user,
+      onboardingTracker: state.onboardingTracker,
+      isLoading: state.isLoading,
+      profile: state.profile,
+    }))
+  );
+}
+
+function getOnboardingRedirect(onboardingTracker: any) {
+  if (!onboardingTracker.has_created_organization) return "/add-organization";
+  if (!onboardingTracker.has_created_hospital) return "/create-hospital";
+  return null; // has_fully_onboarded handled by caller
+}
 
 function App() {
-  const initializeAuth = useAuthStore((state) => state.initializeAuth);
-
   React.useEffect(() => {
-    const unsubscribe = initializeAuth();
-
+    const unsubscribe = useAuthStore.getState().initializeAuth();
     return unsubscribe;
-  }, [initializeAuth]);
+  }, []);
 
   return (
     <BrowserRouter>
@@ -31,23 +41,14 @@ function App() {
         </Route>
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<LoginPage />} />
-        </Route>
-        <Route element={<PublicRoute />}>
           <Route path="/create-account" element={<CreateAccountPage />} />
         </Route>
         <Route element={<OnboardingRoute />}>
           <Route path="/add-organization" element={<AddOrganizationPage />} />
-        </Route>
-        <Route element={<OnboardingRoute />}>
-          <Route
-            path="/create-hospital"
-            element={<AddHospitalPage />}
-          />
-        </Route>
-        <Route element={<OnboardingRoute />}>
+          <Route path="/create-hospital" element={<AddHospitalPage />} />
           <Route
             path="/add-hospital-admin"
-            element={<div>Add Hospital Admin Page (To be implemented)</div>}
+            element={<div>Add Hospital Admin Page</div>}
           />
         </Route>
         <Route element={<ProtectedRoute />}>
@@ -62,106 +63,64 @@ function App() {
 }
 
 function RootRedirect() {
-  const user = useAuthStore((state) => state.user);
-  const onboardingTracker = useAuthStore((state) => state.onboardingTracker);
-  const isLoading = useAuthStore((state) => state.isLoading);
+  const { user, onboardingTracker, isLoading, profile } = useAuthState();
 
-  if (isLoading) {
-    return <AuthLoadingScreen message="Checking session..." />;
+  // ✅ Single loading gate — isLoading covers session + all data fetches
+  if (isLoading) return <AuthLoadingScreen message="Checking session..." />;
+  if (!user) return <Navigate to="/login" replace />;
+
+  // ✅ Only ORGANIZATION_OWNER goes through onboarding flow
+  if (profile?.role.role_name === Role.ORGANIZATION_OWNER) {
+    // onboardingTracker is null means fetch failed — send to home and let ProtectedRoute handle it
+    if (onboardingTracker) {
+      const redirect = getOnboardingRedirect(onboardingTracker);
+      if (redirect) return <Navigate to={redirect} replace />;
+    }
   }
 
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-
-  // If user is logged in but onboarding tracker is not loaded yet, show loading
-  if (!onboardingTracker) {
-    return <AuthLoadingScreen message="Loading your profile..." />;
-  }
-
-  // Check onboarding conditions in order
-  if (!onboardingTracker.has_created_organization) {
-    return <Navigate to="/add-organization" replace />;
-  }
-
-  if (!onboardingTracker.has_created_hospital) {
-    // Navigate to hospital creation page (to be created)
-    return <Navigate to="/create-hospital" replace />;
-  }
-
-  if (!onboardingTracker.has_added_hospital_admin) {
-    // Navigate to add hospital admin page (to be created)
-    return <Navigate to="/add-hospital-admin" replace />;
-  }
-
-  // All onboarding steps complete
-  if (onboardingTracker.has_fully_onboarded) {
-    return <Navigate to="/home" replace />;
-  }
-
-  // Fallback to home
   return <Navigate to="/home" replace />;
 }
 
 function ProtectedRoute() {
-  const user = useAuthStore((state) => state.user);
-  const onboardingTracker = useAuthStore((state) => state.onboardingTracker);
-  const isLoading = useAuthStore((state) => state.isLoading);
+  const { user, onboardingTracker, isLoading, profile } = useAuthState();
 
-  if (isLoading) {
-    return <AuthLoadingScreen message="Loading your workspace..." />;
-  }
+  if (isLoading) return <AuthLoadingScreen message="Loading your workspace..." />;
+  if (!user && !isLoading) return <Navigate to="/login" replace />;
 
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-
-  // All onboarding completed
-  if (!onboardingTracker || !onboardingTracker.has_fully_onboarded) {
-    return <Navigate to="/" replace />;
+  // ✅ Only enforce onboarding check for ORGANIZATION_OWNER
+  // Other roles (staff, admins) have no onboardingTracker and should pass through freely
+  if (profile?.role.role_name === Role.ORGANIZATION_OWNER) {
+    if (!onboardingTracker || !onboardingTracker.has_fully_onboarded) {
+      return <Navigate to="/add-organization" replace />;
+    }
   }
 
   return <Outlet />;
 }
 
 function OnboardingRoute() {
-  const user = useAuthStore((state) => state.user);
-  const onboardingTracker = useAuthStore((state) => state.onboardingTracker);
-  const isLoading = useAuthStore((state) => state.isLoading);
+  const { user, onboardingTracker, isLoading, profile } = useAuthState();
 
-  if (isLoading) {
-    return <AuthLoadingScreen message="Loading your profile..." />;
-  }
+  if (isLoading) return <AuthLoadingScreen message="Loading your profile..." />;
+  if (!user) return <Navigate to="/login" replace />;
 
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-
-  if (!onboardingTracker) {
-    return <AuthLoadingScreen message="Loading your profile..." />;
-  }
-
-  // If all onboarding steps are complete, redirect to home
-  if (onboardingTracker.has_fully_onboarded) {
+  // ✅ Non-owners should never be on onboarding routes
+  if (profile?.role.role_name !== Role.ORGANIZATION_OWNER) {
     return <Navigate to="/home" replace />;
   }
+
+  // ✅ No separate null loading — isLoading already covered this
+  if (!onboardingTracker) return <Navigate to="/home" replace />;
+  if (onboardingTracker.has_fully_onboarded) return <Navigate to="/home" replace />;
 
   return <Outlet />;
 }
 
 function PublicRoute() {
-  const user = useAuthStore((state) => state.user);
-  const isLoading = useAuthStore((state) => state.isLoading);
+  const { user, isLoading } = useAuthState();
 
-  if (isLoading) {
-    return <AuthLoadingScreen message="Preparing login..." />;
-  }
-
-  // If user is already authenticated, redirect to home
-  if (user) {
-    return <Navigate to="/" replace />;
-  }
-
+  if (isLoading) return <AuthLoadingScreen message="Preparing login..." />;
+  if (user) return <Navigate to="/" replace />;
   return <Outlet />;
 }
 

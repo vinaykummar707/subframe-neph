@@ -6,24 +6,17 @@ import { onboardingTrackerCrud } from "@/hooks/useOnboardingTrackerCrud";
 import type { Profile } from "@/types/Profile";
 import type { OnboardingTracker } from "@/types/OnboardingTracker";
 import type { UserEnrollment } from "@/types/UserEnrollment";
-import { userEnrollmentsCrud } from "@/hooks/useUserEnrollmentsCrud";
+import { getUserEnrollmentsWithRelations } from "@/hooks/useUserEnrollmentsCrud";
 
-type LoginCredentials = {
-  email: string;
-  password: string;
-};
-
-type SignUpCredentials = {
-  email: string;
-  password: string;
-};
+type LoginCredentials = { email: string; password: string };
+type SignUpCredentials = { email: string; password: string };
 
 type AuthState = {
   session: Session | null;
   user: User | null;
   profile: Profile | null;
   onboardingTracker: OnboardingTracker | null;
-  userEnrollments: UserEnrollment[] | null; // You can replace 'any' with the actual type if available
+  userEnrollment: UserEnrollment | null;
   isLoading: boolean;
   error: string | null;
   initializeAuth: () => () => void;
@@ -34,29 +27,57 @@ type AuthState = {
 };
 
 function toErrorMessage(error: unknown) {
-  if (error instanceof Error) {
-    return error.message;
-  }
-
+  if (error instanceof Error) return error.message;
   return "Something went wrong while talking to Supabase.";
 }
 
-async function fetchUserRelatedData(userId: string) {
+// ✅ Now always sets isLoading: false itself — caller never touches it
+async function fetchAndSetUserData(
+  user: User | null,
+  session: Session | null,
+  set: any
+) {
+  if (!user) {
+    set({
+      session,
+      user: null,
+      profile: null,
+      onboardingTracker: null,
+      userEnrollment: null,
+      isLoading: false, // ✅ loading ends here
+      error: null,
+    });
+    return;
+  }
+
   try {
     const [profile, onboardingTracker, userEnrollments] = await Promise.all([
-      getProfileWithRelations(userId),
+      getProfileWithRelations(user.id),
       onboardingTrackerCrud.getOne({
-        filters: [{ column: "created_by", value: userId }],
+        filters: [{ column: "created_by", value: user.id }],
       }),
-      userEnrollmentsCrud.list({
-        filters: [{ column: "profile_id", value: userId }],
-      }),
+      getUserEnrollmentsWithRelations(user.id),
     ]);
 
-    return { profile, onboardingTracker, userEnrollments };
+    set({
+      session,
+      user,
+      profile,
+      onboardingTracker,
+      userEnrollment: userEnrollments[0] ?? null,
+      isLoading: false, // ✅ loading ends only after all data is ready
+      error: null,
+    });
   } catch (error) {
-    console.error("Error fetching user related data:", error);
-    return { profile: null, onboardingTracker: null, userEnrollments: null };
+    set({
+      session,
+      user,
+      profile: null,
+      onboardingTracker: null,
+      userEnrollment: null,
+      isLoading: false, // ✅ always clear loading even on error
+      error: toErrorMessage(error),
+    });
   }
 }
 
@@ -68,205 +89,102 @@ export const useAuthStore = create<AuthState>((set) => {
     user: null,
     profile: null,
     onboardingTracker: null,
-    userEnrollments: null,
-    isLoading: false,
+    userEnrollment: null,
+    isLoading: true,
     error: null,
     initializeAuth: () => {
-      // If already subscribed, return the cleanup function
-      if (unsubscribe) {
-        return unsubscribe;
-      }
+      if (unsubscribe) return unsubscribe;
 
-      set({ isLoading: true });
+      // ✅ Set loading true once at the top — never cleared until fetchAndSetUserData finishes
+      set({ isLoading: true, error: null });
 
-      try {
-        const supabase = getSupabaseClient();
+      const supabase = getSupabaseClient();
 
-        void supabase.auth
-          .getSession()
-          .then(async ({ data, error }) => {
-            if (error) {
-              set({
-                session: null,
-                user: null,
-                isLoading: false,
-                error: error.message,
-              });
-              return;
-            }
-
-            const user = data.session?.user ?? null;
-            let profile = null;
-            let onboardingTracker = null;
-            let userEnrollments = null;
-
-            if (user) {
-              const userRelatedData = await fetchUserRelatedData(user.id);
-              profile = userRelatedData.profile;
-              onboardingTracker = userRelatedData.onboardingTracker;
-              userEnrollments = userRelatedData.userEnrollments;
-            }
-
-            set({
-              session: data.session,
-              user,
-              profile,
-              onboardingTracker,
-              isLoading: false,
-              userEnrollments,
-              error: null,
-            });
-          })
-          .catch((error: unknown) => {
-            set({
-              session: null,
-              user: null,
-              profile: null,
-              onboardingTracker: null,
-              userEnrollments: null,
-              isLoading: false,
-              error: toErrorMessage(error),
-            });
-          });
-
-        const {
-          data: { subscription },
-        } = supabase.auth.onAuthStateChange(async (_event, session) => {
-          const user = session?.user ?? null;
-          let profile = null;
-          let onboardingTracker = null;
-          let userEnrollments = null;
-
-          if (user) {
-            const userRelatedData = await fetchUserRelatedData(user.id);
-            profile = userRelatedData.profile;
-            onboardingTracker = userRelatedData.onboardingTracker;
-            userEnrollments = userRelatedData.userEnrollments;
+      supabase.auth
+        .getSession()
+        .then(async ({ data, error }) => {
+          if (error) {
+            set({ session: null, user: null, isLoading: false, error: error.message });
+            return;
           }
+          // ✅ Don't set isLoading: false here — fetchAndSetUserData owns that
+          await fetchAndSetUserData(
+            data.session?.user ?? null,
+            data.session ?? null,
+            set
+          );
+        })
+        .catch((error: unknown) =>
+          set({ isLoading: false, error: toErrorMessage(error) })
+        );
 
-          set({
-            session,
-            user,
-            profile,
-            onboardingTracker,
-            userEnrollments,
-            isLoading: false,
-            error: null,
-          });
-        });
+      const {
+        data: { subscription },
+      } = supabase.auth.onAuthStateChange(async (_event, session) => {
+        // ✅ Re-enter loading state so the UI waits for fresh user data
+        set({ isLoading: true, error: null });
+        await fetchAndSetUserData(session?.user ?? null, session ?? null, set);
+      });
 
-        unsubscribe = () => {
-          subscription.unsubscribe();
-        };
-
-        return unsubscribe;
-      } catch (error) {
-        set({
-          session: null,
-          user: null,
-          isLoading: false,
-          error: toErrorMessage(error),
-        });
-
-        return () => undefined;
-      }
+      unsubscribe = () => subscription.unsubscribe();
+      return unsubscribe;
     },
+
     signInWithPassword: async ({ email, password }) => {
       set({ isLoading: true, error: null });
-
       try {
         const supabase = getSupabaseClient();
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-
-        if (error) {
-          throw error;
-        }
-
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
         const user = data.user ?? data.session?.user ?? null;
-
-        if (!user) {
-          throw new Error("Login succeeded but no user details were returned.");
-        }
-
-        const userRelatedData = await fetchUserRelatedData(user.id);
-
-        set({
-          session: data.session,
-          user,
-          profile: userRelatedData.profile,
-          onboardingTracker: userRelatedData.onboardingTracker,
-          userEnrollments: userRelatedData.userEnrollments,
-          isLoading: false,
-          error: null,
-        });
-
+        if (!user) throw new Error("Login succeeded but no user details were returned.");
+        // ✅ fetchAndSetUserData sets isLoading: false when done
+        await fetchAndSetUserData(user, data.session ?? null, set);
         return user;
       } catch (error) {
-        const message = toErrorMessage(error);
-        set({ isLoading: false, error: message });
+        set({ isLoading: false, error: toErrorMessage(error) });
         throw error;
       }
     },
+
     signUpWithPassword: async ({ email, password }) => {
       set({ isLoading: true, error: null });
-
       try {
         const supabase = getSupabaseClient();
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-        });
-
-        if (error) {
-          throw error;
-        }
-
+        const { data, error } = await supabase.auth.signUp({ email, password });
+        if (error) throw error;
         const user = data.user ?? data.session?.user ?? null;
-
-        if (!user) {
-          throw new Error("Sign up succeeded but no user details were returned.");
-        }
-
-        const userRelatedData = await fetchUserRelatedData(user.id);
-
-        set({
-          session: data.session,
-          user,
-          profile: userRelatedData.profile,
-          onboardingTracker: userRelatedData.onboardingTracker,
-          userEnrollments: userRelatedData.userEnrollments,
-          isLoading: false,
-          error: null,
-        });
-
+        if (!user) throw new Error("Sign up succeeded but no user details were returned.");
+        // ✅ fetchAndSetUserData sets isLoading: false when done
+        await fetchAndSetUserData(user, data.session ?? null, set);
         return user;
       } catch (error) {
-        const message = toErrorMessage(error);
-        set({ isLoading: false, error: message });
+        set({ isLoading: false, error: toErrorMessage(error) });
         throw error;
       }
     },
+
     signOut: async () => {
       set({ isLoading: true, error: null });
-
       try {
         const supabase = getSupabaseClient();
         const { error } = await supabase.auth.signOut();
-
-        if (error) {
-          throw error;
-        }
-
-        set({ session: null, user: null, profile: null, onboardingTracker: null, userEnrollments: null, isLoading: false, error: null });
+        if (error) throw error;
+        set({
+          session: null,
+          user: null,
+          profile: null,
+          onboardingTracker: null,
+          userEnrollment: null,
+          isLoading: false,
+          error: null,
+        });
       } catch (error) {
-        const message = toErrorMessage(error);
-        set({ isLoading: false, error: message });
+        set({ isLoading: false, error: toErrorMessage(error) });
         throw error;
       }
     },
+
     clearError: () => set({ error: null }),
   };
 });
