@@ -1,6 +1,5 @@
-import React from "react";
+import React, { useCallback } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
 import { useProfilesCrud } from "@/hooks/useProfilesCrud";
 import { useAuthStore } from "@/store/authStore";
 import { Alert } from "@/ui/components/Alert";
@@ -9,10 +8,12 @@ import { Button } from "@/ui/components/Button";
 import { CreateAccountFields } from "@/ui/components/CreateAccountFields";
 import { CreateAccountForm } from "@/ui/components/CreateAccountForm";
 import { TextField } from "@/ui/components/TextField";
-import { FeatherCheck } from "@subframe/core";
-import { FeatherLock } from "@subframe/core";
-import { FeatherMail } from "@subframe/core";
-import { FeatherTextSize } from "@subframe/core";
+import {
+  FeatherCheck,
+  FeatherLock,
+  FeatherMail,
+  FeatherTextSize,
+} from "@subframe/core";
 import { useOnboardingTrackerCrud } from "@/hooks/useOnboardingTrackerCrud";
 
 type CreateAccountFormValues = {
@@ -23,7 +24,6 @@ type CreateAccountFormValues = {
 };
 
 export const CreateAccountPage = () => {
-  const navigate = useNavigate();
   const signUpWithPassword = useAuthStore((state) => state.signUpWithPassword);
   const clearAuthError = useAuthStore((state) => state.clearError);
   const authError = useAuthStore((state) => state.error);
@@ -55,39 +55,11 @@ export const CreateAccountPage = () => {
     },
   });
 
-  const clearErrors = React.useCallback(() => {
+  const clearErrors = useCallback(() => {
     clearAuthError();
     clearProfileError();
     clearOnboardingTrackerError();
   }, [clearAuthError, clearProfileError, clearOnboardingTrackerError]);
-
-  const first_nameField = register("first_name", {
-    required: "First name is required.",
-    onChange: clearErrors,
-  });
-
-  const last_nameField = register("last_name", {
-    required: "Last name is required.",
-    onChange: clearErrors,
-  });
-
-  const emailField = register("email", {
-    required: "Email is required.",
-    pattern: {
-      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-      message: "Enter a valid email address.",
-    },
-    onChange: clearErrors,
-  });
-
-  const passwordField = register("password", {
-    required: "Password is required.",
-    minLength: {
-      value: 6,
-      message: "Password must be at least 6 characters.",
-    },
-    onChange: clearErrors,
-  });
 
   const onSubmit = handleSubmit(async (values) => {
     clearErrors();
@@ -96,6 +68,8 @@ export const CreateAccountPage = () => {
       email: values.email,
       password: values.password,
     });
+
+    if (!user) return;
 
     const profile = await createProfile({
       id: user.id,
@@ -138,7 +112,10 @@ export const CreateAccountPage = () => {
                   >
                     <TextField.Input
                       placeholder="ex: John"
-                      {...first_nameField}
+                      {...register("first_name", {
+                        required: "First name is required.",
+                        onChange: clearErrors,
+                      })}
                     />
                   </TextField>
                 }
@@ -155,7 +132,10 @@ export const CreateAccountPage = () => {
                   >
                     <TextField.Input
                       placeholder="ex: Doe"
-                      {...last_nameField}
+                      {...register("last_name", {
+                        required: "Last name is required.",
+                        onChange: clearErrors,
+                      })}
                     />
                   </TextField>
                 }
@@ -173,7 +153,14 @@ export const CreateAccountPage = () => {
                     <TextField.Input
                       type="email"
                       placeholder="Enter your email address"
-                      {...emailField}
+                      {...register("email", {
+                        required: "Email is required.",
+                        pattern: {
+                          value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                          message: "Enter a valid email address.",
+                        },
+                        onChange: clearErrors,
+                      })}
                     />
                   </TextField>
                 }
@@ -194,7 +181,14 @@ export const CreateAccountPage = () => {
                     <TextField.Input
                       type="password"
                       placeholder="Create a password"
-                      {...passwordField}
+                      {...register("password", {
+                        required: "Password is required.",
+                        minLength: {
+                          value: 6,
+                          message: "Password must be at least 6 characters.",
+                        },
+                        onChange: clearErrors,
+                      })}
                     />
                   </TextField>
                 }
@@ -224,6 +218,6 @@ export const CreateAccountPage = () => {
           ) : null}
         </form>
       }
-    ></AuthLayout>
+    />
   );
 };

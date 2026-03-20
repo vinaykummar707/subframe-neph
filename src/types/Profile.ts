@@ -12,6 +12,8 @@ export interface Profile {
 }
 
 export interface CreateProfileInput {
+  id?: string;
+  created_at?: string;
   first_name: string;
   last_name: string;
   role_id: string;

@@ -41,7 +41,7 @@ export const AddHospitalPage = () => {
   const onboardingTracker = useAuthStore((state) => state.onboardingTracker);
   const setAuthState = useAuthStore;
   const navigate = useNavigate();
-    const [selectedOrganization, setSelectedOrganization] = React.useState<Organization | null>(null);
+    const [selectedOrganization, setSelectedOrganization] = React.useState<Organization >(null);
     const [organizations, setOrganizations] = React.useState<Organization[]>([]);
     
 
@@ -86,26 +86,7 @@ export const AddHospitalPage = () => {
         { filters: [{ column: "id", value: onboardingTracker.id }] },
       );
 
-      const enrollment = await userEnrollmentsCrud.getOne({
-        filters: [
-          { column: "profile_id", value: profile.id },
-          { column: "organization_id", value: selectedOrganization?.id },
-        ],
-      });
-
-      if (!enrollment) {
-        throw new Error(
-          "User enrollment not found for the profile and organization.",
-        );
-      }
-
-      // 3. Create user enrollment
-      await userEnrollmentsCrud.updateOne(
-        {
-          hospital_id: hospital.id,
-        },
-        { filters: [{ column: "id", value: enrollment.id }] },
-      );
+     
 
       // 4. Optionally, refresh auth store state
       if (setAuthState) {
